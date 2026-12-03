@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Right Hand Prototype Tour</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(../assets/fonts/plus-jakarta-sans-latin-var.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(../assets/fonts/geist-mono-latin.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{--bg:#051326;--panel:#0B1F3B;--line:rgba(167,181,202,.16);--ink:#FFFFFF;--soft:#C8D2E0;--mute:#8497B1;--blue:#6FA8FF;--hot:#FFB547;
+  --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* caption */
+.cap{padding:clamp(14px,2.6vh,30px) clamp(16px,4vw,64px) clamp(8px,1.4vh,16px);min-height:0}
+.kick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font:600 clamp(.75rem,1.1vw,1rem)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.kick .n{color:var(--blue)}
+.kick .dot{width:6px;height:6px;border-radius:50%;background:var(--mute);opacity:.6}
+.head{margin-top:.35em;font-weight:800;font-size:clamp(1.6rem,3.3vw,3.4rem);line-height:1.04;letter-spacing:-.03em;max-width:28ch;text-wrap:balance}
+.head em{font-style:normal;color:var(--blue)}
+.sub{margin-top:.5em;font-size:clamp(1rem,1.55vw,1.45rem);line-height:1.35;color:var(--soft);max-width:52ch;text-wrap:pretty}
+.cap.swap .kick,.cap.swap .head,.cap.swap .sub{animation:rise .55s var(--ease) both}
+.cap.swap .head{animation-delay:.06s}.cap.swap .sub{animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* demo area */
+.area{position:relative;min-height:0;margin:0 clamp(12px,2.4vw,40px);overflow:hidden}
+.area iframe{position:absolute;left:-20000px;top:0;border:0;transform-origin:0 0;pointer-events:none;background:var(--bg);border-radius:14px}
+.area iframe.on{transition:opacity .45s var(--ease)}
+.area iframe.in{opacity:1}
+.wipe{position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:left;pointer-events:none;z-index:5}
+.wipe.go{animation:wipe .62s var(--ease) both}
+@keyframes wipe{0%{transform:scaleX(0);transform-origin:left}49%{transform:scaleX(1);transform-origin:left}51%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+
+/* cards (start, intro, end) */
+.card{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 clamp(8px,3vw,48px);z-index:4;background:var(--bg)}
+.card.on{display:flex}
+.card .big{font-weight:800;font-size:clamp(2.2rem,5.6vw,5.6rem);line-height:1;letter-spacing:-.04em}
+.card .big span{display:block;opacity:0;transform:translateY(18px)}
+.card.on .big span{animation:rise .6s var(--ease) both}
+.card .big span:nth-child(2){animation-delay:.7s!important}.card .big span:nth-child(3){animation-delay:1.4s!important}
+.card .tag{margin-top:.8em;font-weight:700;font-size:clamp(1.2rem,2.4vw,2.2rem);color:var(--blue);opacity:0}
+.card.on .tag{animation:rise .6s var(--ease) 2.1s both}
+.card .fine{margin-top:1.4em;font:500 clamp(.8rem,1.1vw,1rem)/1.5 var(--mono);color:var(--mute);letter-spacing:.03em;opacity:0}
+.card.on .fine{animation:rise .6s var(--ease) 2.4s both}
+#start .big span,#start .tag,#start .fine{opacity:1;transform:none;animation:none!important}
+.go-btn{margin-top:1.6em;display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border:0;border-radius:12px;background:var(--blue);color:#051326;font-weight:800;font-size:clamp(1.05rem,1.6vw,1.4rem);box-shadow:0 10px 30px rgba(111,168,255,.25);transition:transform .16s var(--ease)}
+.go-btn:hover{transform:translateY(-2px)}.go-btn:active{transform:scale(.97)}
+.go-btn svg{width:18px;height:18px}
+.keys{margin-top:1.2em;font:500 clamp(.8rem,1vw,.95rem)/1.6 var(--mono);color:var(--mute)}
+.keys b{display:inline-block;min-width:1.9em;padding:1px 6px;margin:0 2px;border:1px solid var(--line);border-radius:6px;color:var(--soft);font-weight:600;text-align:center}
+
+/* bottom bar */
+.bar{display:flex;align-items:center;gap:clamp(10px,2vw,24px);padding:clamp(8px,1.4vh,14px) clamp(16px,4vw,64px) clamp(10px,1.8vh,18px);transition:opacity .4s}
+.segs{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.seg{height:5px;border-radius:3px;background:rgba(167,181,202,.18);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--blue);border-radius:inherit}
+.seg.done i{width:100%!important}
+.fine2{font:500 clamp(.65rem,.85vw,.8rem)/1.3 var(--mono);color:var(--mute);letter-spacing:.03em;white-space:nowrap}
+.ctrl{display:flex;gap:6px}
+.ctrl button{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--soft)}
+.ctrl button:hover{border-color:var(--blue);color:#fff}
+.ctrl svg{width:16px;height:16px;fill:currentColor}
+body.idle{cursor:none}body.idle .bar{opacity:.25}
+.paused-flag{position:absolute;right:14px;top:14px;z-index:6;padding:6px 12px;border-radius:999px;background:var(--hot);color:#051326;font:700 .85rem var(--mono);letter-spacing:.06em;display:none}
+body.paused .paused-flag{display:block}
+@media (max-width:700px){.fine2{display:none}}
+@media (prefers-reduced-motion:reduce){.cap.swap *,.card.on *{animation-duration:1ms!important;animation-delay:0s!important}.wipe.go{animation:none}}
+</style>
+</head>
+<body>
+<header class="cap" id="cap" aria-live="polite">
+  <p class="kick" id="kick"><span>Right Hand NWA</span><span class="dot"></span><span>Prototype tour</span></p>
+  <h1 class="head" id="head">Six prototypes in about two minutes.</h1>
+  <p class="sub" id="sub">Each one is a chore a small Northwest Arkansas shop does by hand today.</p>
+</header>
+
+<main class="area" id="area">
+  <div class="card on" id="start">
+    <div class="big"><span>Six chores.</span><span>Six prototypes.</span></div>
+    <p class="tag">AI drafts. We check. You approve.</p>
+    <button class="go-btn" id="go" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>Start the tour</button>
+    <p class="keys"><b>Space</b> or clicker: next &nbsp; <b>&larr;</b> back &nbsp; <b>P</b> pause &nbsp; <b>F</b> full screen</p>
+  </div>
+  <div class="card" id="intro">
+    <div class="big"><span>Six chores.</span><span>Six prototypes.</span><span>Two minutes.</span></div>
+    <p class="tag">AI drafts. We check. You approve.</p>
+  </div>
+  <div class="card" id="outro">
+    <div class="big"><span>That's six.</span><span>Same rule every time:</span></div>
+    <p class="tag">AI drafts. We check. You approve.</p>
+    <p class="fine">Sample data on made-up businesses. Scripted demos, not a live AI.<br>Free admin check-up: righthandnwa.com</p>
+  </div>
+  <div class="wipe" id="wipe"></div>
+  <span class="paused-flag">PAUSED</span>
+</main>
+
+<footer class="bar" id="bar">
+  <div class="segs" id="segs" aria-hidden="true"></div>
+  <span class="fine2">Sample data. Made-up businesses. Scripted demos.</span>
+  <div class="ctrl">
+    <button type="button" id="b-prev" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M11 2v12L3 8z"/></svg></button>
+    <button type="button" id="b-pause" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
+    <button type="button" id="b-next" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M5 2v12l8-6z"/></svg></button>
+    <button type="button" id="b-full" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5v2H3v3H1zm9 0h5v5h-2V3h-3zM1 10h2v3h3v2H1zm12 0h2v5h-5v-2h3z"/></svg></button>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // est = how long the demo usually runs (ms), for the progress bar. The tour moves on when the demo finishes
+  // (its section gets .handed) plus HOLD, and never later than est + 7 s.
+  var SLIDES = [
+    { id: "calls", town: "Rogers", biz: "Cold Hollow Heating & Air", est: 15500,
+      head: "Missed a call? It <em>texts back</em> and books the visit.",
+      sub: "The owner is under a house. The caller still picks a real open slot. The owner taps confirm." },
+    { id: "inbox", town: "Bentonville", biz: "Linden & Loom", est: 11000,
+      head: "Eight overnight emails, <em>sorted</em> before the shop opens.",
+      sub: "Needs you, Draft ready or FYI. Replies wait in Drafts until the owner hits send." },
+    { id: "receipts", town: "Springdale", biz: "Ozark Paws Grooming", est: 15000,
+      head: "Snap a receipt. It <em>matches the charge</em> and checks the math.",
+      sub: "One question for the owner, then a monthly review that shows every source." },
+    { id: "invoices", town: "Bella Vista", biz: "Pinyon Hollow Landscapes", est: 15000,
+      head: "A late invoice, from <em>sent</em> to <em>paid</em>.",
+      sub: "Every reminder is drafted for the owner's OK. Late fees stay the owner's call." },
+    { id: "automation", town: "Siloam Springs", biz: "Flint Row Auto Care", est: 11000,
+      head: "Quote request in. <em>Draft reply</em> out.",
+      sub: "AI sorts it and checks open bays. Nothing sends until the owner opens the gate." },
+    { id: "report", town: "Fayetteville", biz: "Cobalt & Comb Salon", est: 14000,
+      head: "A Monday report that <em>shows its work</em>.",
+      sub: "Every sentence points at the chart it came from." }
+  ];
+  var INTRO_MS = 4600, HOLD = 3000, MIN = 8000, VW = 1280;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var area = $("area"), cap = $("cap"), kick = $("kick"), head = $("head"), sub = $("sub"), segs = $("segs"), wipe = $("wipe");
+  SLIDES.forEach(function () { var s = document.createElement("div"); s.className = "seg"; s.appendChild(document.createElement("i")); segs.appendChild(s); });
+  var segEls = segs.children;
+
+  // pos: -1 start screen, 0 intro, 1..6 demos, 7 end
+  var pos = -1, paused = false, elapsed = 0, last = 0, parkedAt = 0, frames = {}, active = null, timer = 0, introT = 0;
+
+  function makeFrame(i) {
+    var f = document.createElement("iframe");
+    f.title = "Demo " + i + ": " + SLIDES[i - 1].biz;
+    f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
+    f.style.width = VW + "px"; f.style.height = "800px";
+    f.dataset.i = i; f.dataset.ready = "";
+    f.addEventListener("load", function () { f.dataset.ready = "1"; fit(f); setTimeout(function () { fit(f); }, 400); });
+    f.src = "../index.html?tour=" + SLIDES[i - 1].id;
+    area.appendChild(f);
+    frames[i] = f;
+    return f;
+  }
+  function frameDoc(f) { try { return f.contentDocument; } catch (e) { return null; } }
+  function fit(f) {
+    var d = frameDoc(f); if (!d) return;
+    var band = d.getElementById("demos"); if (!band) return;
+    var h = Math.ceil(band.getBoundingClientRect().height) || 800;
+    var aw = area.clientWidth, ah = area.clientHeight;
+    var s = Math.min(aw / VW, ah / h, 1.7);
+    f.style.height = h + "px";
+    f.style.transform = "scale(" + s + ")";
+    f.dataset.h = h;
+    if (f === active) { f.style.left = Math.round((aw - VW * s) / 2) + "px"; f.style.top = Math.round((ah - h * s) / 2) + "px"; }
+    else { f.style.left = "-20000px"; f.style.top = "0px"; }
+    try { f.contentWindow.scrollTo(0, 0); } catch (e) {}
+  }
+  function conductor() { try { return active && active.contentWindow.RH && active.contentWindow.RH.conductor; } catch (e) { return null; } }
+
+  function setCaption(kickHtml, h, s) {
+    kick.innerHTML = kickHtml; head.innerHTML = h; sub.textContent = s;
+    cap.classList.remove("swap"); void cap.offsetWidth; cap.classList.add("swap");
+  }
+  function showCard(id) { ["start", "intro", "outro"].forEach(function (c) { $(c).classList.toggle("on", c === id); }); }
+  function paintSegs() {
+    for (var k = 0; k < segEls.length; k++) {
+      var n = k + 1;
+      segEls[k].classList.toggle("done", pos > n);
+      if (pos !== n) segEls[k].firstChild.style.width = pos > n ? "100%" : "0";
+    }
+  }
+
+  function go(n) {
+    clearTimeout(introT);
+    if (n < 0) n = 0;
+    if (n > SLIDES.length + 1) n = SLIDES.length + 1;
+    var prev = active;
+    pos = n; elapsed = 0; parkedAt = 0; last = performance.now();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { wipe.classList.remove("go"); void wipe.offsetWidth; wipe.classList.add("go"); }
+    // swap content at the wipe's midpoint
+    setTimeout(function () {
+      if (prev) { prev.remove(); Object.keys(frames).forEach(function (k) { if (frames[k] === prev) delete frames[k]; }); }
+      active = null;
+      if (pos === 0) {
+        showCard("intro");
+        setCaption('<span>Right Hand NWA</span><span class="dot"></span><span>Prototype tour</span>', "Six chores a small shop hates.", "Watch what each prototype does, then who approves it.");
+        introT = setTimeout(function () { if (pos === 0 && !paused) go(1); }, INTRO_MS);
+      } else if (pos <= SLIDES.length) {
+        var sl = SLIDES[pos - 1];
+        showCard(null);
+        setCaption('<span class="n">0' + pos + ' / 06</span><span class="dot"></span><span>' + sl.town + '</span><span class="dot"></span><span>' + sl.biz.replace(/&/g, "&amp;") + '</span>', sl.head, sl.sub);
+        var f = frames[pos] && !frames[pos].dataset.used ? frames[pos] : null;
+        if (!f) { if (frames[pos]) frames[pos].remove(); f = makeFrame(pos); }
+        f.dataset.used = "1"; active = f; fit(f);
+        if (pos < SLIDES.length && !frames[pos + 1]) makeFrame(pos + 1);
+      } else {
+        showCard("outro");
+        setCaption('<span>Right Hand NWA</span><span class="dot"></span><span>Prototype tour</span>', "Six prototypes. One rule.", "A person checks every draft, and the owner says yes before anything goes out.");
+      }
+      paintSegs();
+      if (paused) holdDemo();
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 300);
+  }
+  function next() { if (pos < SLIDES.length + 1) go(pos + 1); }
+  function prev() { if (pos > 0) go(pos - 1); }
+
+  function holdDemo() { var c = conductor(); if (c) c.players.forEach(function (p) { p._sleep(); }); }
+  function setPaused(v) {
+    paused = v; document.body.classList.toggle("paused", v);
+    $("b-pause").setAttribute("aria-label", v ? "Play" : "Pause");
+    $("b-pause").innerHTML = v ? '<svg viewBox="0 0 16 16"><path d="M4 2v12l10-6z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+    last = performance.now();
+    if (v) holdDemo(); else { var c = conductor(); if (c) c.conduct(); if (pos === 0) introT = setTimeout(function () { if (pos === 0 && !paused) go(1); }, 1500); }
+  }
+
+  function tick() {
+    var now = performance.now(), dt = now - last; last = now;
+    if (!paused && active && active.dataset.ready && pos >= 1 && pos <= SLIDES.length) {
+      elapsed += dt;
+      var sl = SLIDES[pos - 1], d = frameDoc(active), sec = d && d.getElementById("demo-" + sl.id);
+      if (sec && sec.classList.contains("handed") && !parkedAt) parkedAt = elapsed;
+      var est = sl.est, frac = parkedAt ? 1 : Math.min(.97, elapsed / est);
+      segEls[pos - 1].firstChild.style.width = (frac * 100).toFixed(1) + "%";
+      if ((parkedAt && elapsed - parkedAt >= HOLD && elapsed >= MIN) || elapsed >= est + 7000) { next(); }
+      // the demo can change height as it plays: keep it fitted
+      if (d) { var band = d.getElementById("demos"); if (band && Math.abs(band.getBoundingClientRect().height - (+active.dataset.h || 0)) > 2) fit(active); }
+    }
+    timer = requestAnimationFrame(tick);
+  }
+
+  function full() {
+    var el = document.documentElement;
+    if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); return; }
+    if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+  }
+  function start() { if (pos === -1) { if (!document.fullscreenElement) full(); go(0); } }
+
+  $("go").addEventListener("click", start);
+  $("b-next").addEventListener("click", function () { pos === -1 ? start() : next(); });
+  $("b-prev").addEventListener("click", prev);
+  $("b-pause").addEventListener("click", function () { setPaused(!paused); });
+  $("b-full").addEventListener("click", full);
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === " " || k === "ArrowRight" || k === "PageDown" || k === "Enter" || k === "ArrowDown") { e.preventDefault(); pos === -1 ? start() : next(); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace" || k === "ArrowUp") { e.preventDefault(); prev(); }
+    else if (k === "p" || k === "P" || k === "k" || k === "K" || k === "b" || k === "B" || k === ".") { e.preventDefault(); if (pos >= 0) setPaused(!paused); }
+    else if (k === "f" || k === "F") { e.preventDefault(); full(); }
+    else if (k === "Home" || k === "r" || k === "R") { e.preventDefault(); setPaused(false); go(0); }
+  });
+  window.addEventListener("resize", function () { Object.keys(frames).forEach(function (k) { fit(frames[k]); }); });
+  var idleT = 0;
+  document.addEventListener("mousemove", function () { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(function () { if (pos >= 0) document.body.classList.add("idle"); }, 2500); });
+
+  makeFrame(1);   // warm up the first demo while the start screen shows
+  paintSegs();
+  timer = requestAnimationFrame(tick);
+  window.__tour = { go: go, state: function () { return { pos: pos, elapsed: Math.round(elapsed), parkedAt: Math.round(parkedAt), paused: paused }; } };
+})();
+</script>
+</body>
+</html>
