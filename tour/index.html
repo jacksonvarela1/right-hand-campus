@@ -222,7 +222,7 @@ body.paused .paused-flag{display:block}
     <p class="keys"><b>Space</b> or clicker: next &nbsp; <b>&larr;</b> back &nbsp; <b>P</b> pause &nbsp; <b>F</b> full screen &nbsp; <b>1</b> <b>2</b> <b>3</b> pick a part</p>
   </div>
   <div class="card" id="intro">
-    <div class="big"><span>Six chores.</span><span>Six prototypes.</span><span>Two minutes.</span></div>
+    <div class="big" id="intro-big"><span>Six chores.</span><span>Six prototypes.</span><span>Then the money.</span></div>
     <p class="tag">AI drafts. We check. You approve.</p>
   </div>
   <div class="card" id="chapter">
@@ -256,27 +256,27 @@ body.paused .paused-flag{display:block}
 (function () {
   "use strict";
   var DEMOS = [
-    { id: "calls", town: "Rogers", biz: "Cold Hollow Heating & Air", est: 15500,
+    { id: "calls", town: "Rogers", biz: "Cold Hollow Heating & Air", est: 11000,
       head: "Missed a call? It <em>texts back</em> and books the visit.",
       sub: "The owner is under a house. The caller still picks a real open slot. The owner taps confirm." },
-    { id: "inbox", town: "Bentonville", biz: "Linden & Loom", est: 11000,
+    { id: "inbox", town: "Bentonville", biz: "Linden & Loom", est: 8000,
       head: "Eight overnight emails, <em>sorted</em> before the shop opens.",
       sub: "Needs you, Draft ready or FYI. Replies wait in Drafts until the owner hits send." },
-    { id: "receipts", town: "Springdale", biz: "Ozark Paws Grooming", est: 15000,
+    { id: "receipts", town: "Springdale", biz: "Ozark Paws Grooming", est: 10500,
       head: "Snap a receipt. It <em>matches the charge</em> and checks the math.",
       sub: "One question for the owner, then a monthly review that shows every source." },
-    { id: "invoices", town: "Bella Vista", biz: "Pinyon Hollow Landscapes", est: 15000,
+    { id: "invoices", town: "Bella Vista", biz: "Pinyon Hollow Landscapes", est: 10500,
       head: "A late invoice, from <em>sent</em> to <em>paid</em>.",
       sub: "Every reminder is drafted for the owner's OK. Late fees stay the owner's call." },
-    { id: "automation", town: "Siloam Springs", biz: "Flint Row Auto Care", est: 11000,
+    { id: "automation", town: "Siloam Springs", biz: "Flint Row Auto Care", est: 8000,
       head: "Quote request in. <em>Draft reply</em> out.",
       sub: "AI sorts it and checks open bays. Nothing sends until the owner opens the gate." },
-    { id: "report", town: "Fayetteville", biz: "Cobalt & Comb Salon", est: 14000,
+    { id: "report", town: "Fayetteville", biz: "Cobalt & Comb Salon", est: 10000,
       head: "A Monday report that <em>shows its work</em>.",
       sub: "Every sentence points at the chart it came from." }
   ];
   var MONEY = (window.RHMoney && window.RHMoney.slides) || [];
-  var INTRO_MS = 4600, CHAPTER_MS = 3200, HOLD = 3000, MIN = 8000, VW = 1280;
+  var INTRO_MS = 4200, CHAPTER_MS = 3200, HOLD = 1800, MIN = 5500, VW = 1280, SPEED = 0.7;
 
   var $ = function (id) { return document.getElementById(id); };
   var area = $("area"), cap = $("cap"), kick = $("kick"), head = $("head"), sub = $("sub"), segs = $("segs"), wipe = $("wipe"), host = $("ms-host");
@@ -287,7 +287,7 @@ body.paused .paused-flag{display:block}
     var r = [];
     if (kind !== "money") { r.push({ t: "intro" }); DEMOS.forEach(function (d, i) { r.push({ t: "demo", d: d, n: i + 1 }); }); }
     if (kind !== "demos") {
-      r.push({ t: "chapter", num: kind === "all" ? "PART 2" : "BUSINESS MODEL", big: "How it makes money.", tag: "Prices, costs and where it could grow." });
+      r.push({ t: "chapter", num: kind === "all" ? "PART 2" : "BUSINESS MODEL", big: "Revenue and costs.", tag: "How a shop pays us, what it costs to run, and where it could grow." });
       MONEY.forEach(function (s, i) { r.push({ t: "money", s: s, n: i + 1 }); });
     }
     r.push({ t: "outro" });
@@ -324,7 +324,7 @@ body.paused .paused-flag{display:block}
     f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
     f.style.width = VW + "px"; f.style.height = "800px";
     f.addEventListener("load", function () { f.dataset.ready = "1"; fit(f); setTimeout(function () { fit(f); }, 400); });
-    f.src = "../index.html?tour=" + it.d.id;
+    f.src = "../index.html?tour=" + it.d.id + "&speed=" + SPEED;
     area.insertBefore(f, host);
     frames[i] = f;
     return f;
@@ -381,6 +381,7 @@ body.paused .paused-flag{display:block}
       var it = run[pos];
       $("fine2").textContent = it.t === "money" ? "Prices and costs are assumptions until a client pays." : "Sample data. Made-up businesses. Scripted demos.";
       if (it.t === "intro") {
+        $("intro-big").lastChild.textContent = run.some(function (x) { return x.t === "money"; }) ? "Then the money." : "Under 90 seconds.";
         showCard("intro");
         setCaption(BRAND, "Six chores a small shop hates.", "Watch what each prototype does, then who approves it.");
       } else if (it.t === "chapter") {

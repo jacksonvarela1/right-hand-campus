@@ -15,11 +15,30 @@
     Storage.prototype.getItem = function (k) { return k === "rh-motion" ? null : gi.call(this, k); };
   } catch (e) {}
   if (w.HTMLDialogElement) { HTMLDialogElement.prototype.showModal = function () {}; HTMLDialogElement.prototype.show = function () {}; }
-  // one loop per demo in the tour (inbox and automation loop twice on the site)
+  // speed: ?speed=0.7 plays every beat and animation in 70% of the time (the tour runs the demos a little faster)
+  var sp = /[?&]speed=(0\.\d+|1)\b/.exec(location.search), SPEED = sp ? Math.max(.3, Math.min(1, parseFloat(sp[1]))) : 1;
+  if (SPEED < 1 && w.Element && Element.prototype.animate) {
+    var ani = Element.prototype.animate;
+    Element.prototype.animate = function (kf, o) {
+      if (typeof o === "number") o = o * SPEED;
+      else if (o && typeof o === "object") {
+        o = Object.assign({}, o);
+        if (typeof o.duration === "number") o.duration *= SPEED;
+        if (o.delay) o.delay *= SPEED;
+        if (o.endDelay) o.endDelay *= SPEED;
+      }
+      return ani.call(this, kf, o);
+    };
+  }
+  // one loop per demo in the tour (inbox and automation loop twice on the site), beats scaled by SPEED
   var RH = w.RH = w.RH || {}, realDemo = null;
   try {
     Object.defineProperty(RH, "demo", { configurable: true,
-      get: function () { return realDemo && function (cfg) { cfg.loops = 1; return realDemo(cfg); }; },
+      get: function () { return realDemo && function (cfg) {
+        cfg.loops = 1;
+        if (SPEED < 1 && cfg.steps) cfg.steps.forEach(function (s) { if (typeof s.d === "number") s.d = Math.round(s.d * SPEED); });
+        return realDemo(cfg);
+      }; },
       set: function (v) { realDemo = v; } });
   } catch (e) {}
   var t = "html.tour";
