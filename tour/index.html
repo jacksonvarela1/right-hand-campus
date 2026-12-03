@@ -42,11 +42,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card .big{font-weight:800;font-size:clamp(2.2rem,5.6vw,5.6rem);line-height:1;letter-spacing:-.04em}
 .card .big span{display:block;opacity:0;transform:translateY(18px)}
 .card.on .big span{animation:rise .6s var(--ease) both}
-.card .big span:nth-child(2){animation-delay:.7s!important}.card .big span:nth-child(3){animation-delay:1.4s!important}
+.card .big span:nth-child(2){animation-delay:.4s!important}.card .big span:nth-child(3){animation-delay:.8s!important}
 .card .tag{margin-top:.8em;font-weight:700;font-size:clamp(1.2rem,2.4vw,2.2rem);color:var(--blue);opacity:0}
-.card.on .tag{animation:rise .6s var(--ease) 2.1s both}
+.card.on .tag{animation:rise .5s var(--ease) .9s both}
 .card .fine{margin-top:1.4em;font:500 clamp(.8rem,1.1vw,1rem)/1.5 var(--mono);color:var(--mute);letter-spacing:.03em;opacity:0}
-.card.on .fine{animation:rise .6s var(--ease) 2.4s both}
+.card.on .fine{animation:rise .5s var(--ease) 1.2s both}
 #start .big span,#start .tag,#start .fine{opacity:1;transform:none;animation:none!important}
 .picks{margin-top:1.4em;display:flex;flex-wrap:wrap;gap:12px}
 .go-btn{display:inline-flex;align-items:center;gap:12px;padding:15px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:800;font-size:clamp(1rem,1.45vw,1.3rem);transition:transform .16s var(--ease),border-color .16s}
@@ -191,6 +191,10 @@ body.paused .paused-flag{display:block}
 .split .bar2 i{display:grid;place-items:center;height:100%;width:0;transition:width 1s var(--ease);font:700 .85em var(--mono);color:#051326;white-space:nowrap;overflow:hidden}
 .split .who{font:600 .9em/1.45 var(--mono);color:var(--soft);text-align:right}
 
+.be-banner{margin-top:.9em;display:flex;flex-wrap:wrap;align-items:center;gap:.5em 1.2em;padding:.7em 1.2em;border-radius:16px;background:rgba(79,209,161,.1);border:1px solid rgba(79,209,161,.45)}
+.be-banner .big2{font-weight:800;font-size:1.5em;letter-spacing:-.02em}
+.be-banner .big2 b{color:var(--green)}
+.be-banner .eq2{font:700 .95em var(--mono);color:var(--soft)}
 /* 7 rules */
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:1em 1.4em}
 .rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25em .9em;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1em 1.2em}
@@ -212,12 +216,12 @@ body.paused .paused-flag{display:block}
 
 <main class="area" id="area">
   <div class="card on" id="start">
-    <div class="big"><span>Six prototypes.</span><span>One business model.</span></div>
+    <div class="big"><span>What we built.</span><span>How it makes money.</span></div>
     <p class="tag">AI drafts. We check. You approve.</p>
     <div class="picks">
-      <button class="go-btn primary" data-run="all" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>Play everything <small id="t-all"></small></button>
-      <button class="go-btn" data-run="money" type="button">Business model <small id="t-money"></small></button>
-      <button class="go-btn" data-run="demos" type="button">Prototypes <small id="t-demos"></small></button>
+      <button class="go-btn primary" data-run="all" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z" fill="currentColor"/></svg>Play <small id="t-all"></small></button>
+      <button class="go-btn" data-run="money" type="button">Revenue and costs <small id="t-money"></small></button>
+      <button class="go-btn" data-run="demos" type="button">All six prototypes <small id="t-demos"></small></button>
     </div>
     <p class="keys"><b>Space</b> or clicker: next &nbsp; <b>&larr;</b> back &nbsp; <b>P</b> pause &nbsp; <b>F</b> full screen &nbsp; <b>1</b> <b>2</b> <b>3</b> pick a part</p>
   </div>
@@ -256,19 +260,19 @@ body.paused .paused-flag{display:block}
 (function () {
   "use strict";
   var DEMOS = [
-    { id: "calls", town: "Rogers", biz: "Cold Hollow Heating & Air", est: 11000,
+    { id: "calls", top: 1, town: "Rogers", biz: "Cold Hollow Heating & Air", est: 11000,
       head: "Missed a call? It <em>texts back</em> and books the visit.",
       sub: "The owner is under a house. The caller still picks a real open slot. The owner taps confirm." },
-    { id: "inbox", town: "Bentonville", biz: "Linden & Loom", est: 8000,
+    { id: "inbox", top: 1, town: "Bentonville", biz: "Linden & Loom", est: 8000,
       head: "Eight overnight emails, <em>sorted</em> before the shop opens.",
       sub: "Needs you, Draft ready or FYI. Replies wait in Drafts until the owner hits send." },
-    { id: "receipts", town: "Springdale", biz: "Ozark Paws Grooming", est: 10500,
+    { id: "receipts", top: 1, town: "Springdale", biz: "Ozark Paws Grooming", est: 10500,
       head: "Snap a receipt. It <em>matches the charge</em> and checks the math.",
       sub: "One question for the owner, then a monthly review that shows every source." },
     { id: "invoices", town: "Bella Vista", biz: "Pinyon Hollow Landscapes", est: 10500,
       head: "A late invoice, from <em>sent</em> to <em>paid</em>.",
       sub: "Every reminder is drafted for the owner's OK. Late fees stay the owner's call." },
-    { id: "automation", town: "Siloam Springs", biz: "Flint Row Auto Care", est: 8000,
+    { id: "automation", top: 1, town: "Siloam Springs", biz: "Flint Row Auto Care", est: 8000,
       head: "Quote request in. <em>Draft reply</em> out.",
       sub: "AI sorts it and checks open bays. Nothing sends until the owner opens the gate." },
     { id: "report", town: "Fayetteville", biz: "Cobalt & Comb Salon", est: 10000,
@@ -276,7 +280,7 @@ body.paused .paused-flag{display:block}
       sub: "Every sentence points at the chart it came from." }
   ];
   var MONEY = (window.RHMoney && window.RHMoney.slides) || [];
-  var INTRO_MS = 4200, CHAPTER_MS = 3200, HOLD = 1800, MIN = 5500, VW = 1280, SPEED = 0.7;
+  var INTRO_MS = 2800, CHAPTER_MS = 1900, HOLD = 900, MIN = 4000, VW = 1280, SPEED = 0.6;   // est values below are measured at 0.7
 
   var $ = function (id) { return document.getElementById(id); };
   var area = $("area"), cap = $("cap"), kick = $("kick"), head = $("head"), sub = $("sub"), segs = $("segs"), wipe = $("wipe"), host = $("ms-host");
@@ -285,9 +289,12 @@ body.paused .paused-flag{display:block}
   // a run is a list of items: {t:"intro"} {t:"chapter",...} {t:"demo", d} {t:"money", s} {t:"outro"}
   function buildRun(kind) {
     var r = [];
-    if (kind !== "money") { r.push({ t: "intro" }); DEMOS.forEach(function (d, i) { r.push({ t: "demo", d: d, n: i + 1 }); }); }
+    if (kind !== "money") {
+      var ds = DEMOS.filter(function (d) { return kind === "demos" || d.top; });
+      r.push({ t: "intro" }); ds.forEach(function (d, i) { r.push({ t: "demo", d: d, n: i + 1, of: ds.length }); });
+    }
     if (kind !== "demos") {
-      r.push({ t: "chapter", num: kind === "all" ? "PART 2" : "BUSINESS MODEL", big: "Revenue and costs.", tag: "How a shop pays us, what it costs to run, and where it could grow." });
+      r.push({ t: "chapter", num: "THE BUSINESS", big: "Revenue and costs.", tag: "" });
       MONEY.forEach(function (s, i) { r.push({ t: "money", s: s, n: i + 1 }); });
     }
     r.push({ t: "outro" });
@@ -295,13 +302,14 @@ body.paused .paused-flag{display:block}
   }
   function runMs(kind) {
     var ms = 0; buildRun(kind).forEach(function (it) {
-      ms += it.t === "intro" ? INTRO_MS : it.t === "chapter" ? CHAPTER_MS : it.t === "demo" ? it.d.est + HOLD + 700 : it.t === "money" ? it.s.dur + 700 : 4000;
+      ms += it.t === "intro" ? INTRO_MS + 300 : it.t === "chapter" ? CHAPTER_MS + 300 : it.t === "demo" ? it.d.est * spd(kind) / 0.7 + 1200 * (1 - spd(kind)) + HOLD + 1100 : it.t === "money" ? it.s.dur + 300 : 0;
     }); return ms;
   }
-  function fmtLen(ms) { var s = Math.round(ms / 10000) * 10; return "about " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function spd(kind) { return kind === "demos" ? 0.7 : SPEED; }
+  function fmtLen(ms) { var s = Math.round(ms / 5000) * 5; return "about " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
   ["all", "money", "demos"].forEach(function (k) { $("t-" + k).textContent = fmtLen(runMs(k)); });
 
-  var run = [], pos = -1, paused = false, elapsed = 0, last = 0, parkedAt = 0, frames = {}, active = null, curMs = null, segFor = [];
+  var runSpeed = SPEED, run = [], pos = -1, paused = false, elapsed = 0, last = 0, parkedAt = 0, frames = {}, active = null, curMs = null, segFor = [];
 
   function paintSegBar() {
     segs.innerHTML = ""; segFor = [];
@@ -324,7 +332,7 @@ body.paused .paused-flag{display:block}
     f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
     f.style.width = VW + "px"; f.style.height = "800px";
     f.addEventListener("load", function () { f.dataset.ready = "1"; fit(f); setTimeout(function () { fit(f); }, 400); });
-    f.src = "../index.html?tour=" + it.d.id + "&speed=" + SPEED;
+    f.src = "../index.html?tour=" + it.d.id + "&speed=" + runSpeed;
     area.insertBefore(f, host);
     frames[i] = f;
     return f;
@@ -381,16 +389,16 @@ body.paused .paused-flag{display:block}
       var it = run[pos];
       $("fine2").textContent = it.t === "money" ? "Prices and costs are assumptions until a client pays." : "Sample data. Made-up businesses. Scripted demos.";
       if (it.t === "intro") {
-        $("intro-big").lastChild.textContent = run.some(function (x) { return x.t === "money"; }) ? "Then the money." : "Under 90 seconds.";
+        $("intro-big").innerHTML = run.some(function (x) { return x.t === "money"; }) ? "<span>Less admin.</span><span>More shop.</span>" : "<span>Six chores.</span><span>Six prototypes.</span>";
         showCard("intro");
-        setCaption(BRAND, "Six chores a small shop hates.", "Watch what each prototype does, then who approves it.");
+        setCaption(BRAND, "Right Hand NWA", "Admin help for small Northwest Arkansas shops.");
       } else if (it.t === "chapter") {
         $("ch-num").textContent = it.num; $("ch-big").innerHTML = "<span>" + it.big + "</span>"; $("ch-tag").textContent = it.tag;
         showCard("chapter");
-        setCaption(BRAND, "Now the money.", "How a client pays us, what it costs to serve them, and where it could grow.");
+        setCaption(BRAND, "Now the money.", "How shops pay us, what it costs, where it grows.");
       } else if (it.t === "demo") {
         var d = it.d; showCard(null);
-        setCaption('<span class="n">0' + it.n + ' / 06</span><span class="dot"></span><span>' + d.town + '</span><span class="dot"></span><span>' + d.biz.replace(/&/g, "&amp;") + '</span>', d.head, d.sub);
+        setCaption('<span class="n">0' + it.n + ' / 0' + it.of + '</span><span class="dot"></span><span>' + d.town + '</span><span class="dot"></span><span>' + d.biz.replace(/&/g, "&amp;") + '</span>', d.head, d.sub);
         var f = frames[pos] && !frames[pos].dataset.used ? frames[pos] : null;
         if (!f) { if (frames[pos]) frames[pos].remove(); f = makeFrame(pos); }
         f.dataset.used = "1"; active = f; fit(f);
@@ -443,9 +451,10 @@ body.paused .paused-flag{display:block}
         elapsed += dt;
         var d = frameDoc(active), sec = d && d.getElementById("demo-" + it.d.id);
         if (sec && sec.classList.contains("handed") && !parkedAt) parkedAt = elapsed;
-        var frac = parkedAt ? 1 : Math.min(.97, elapsed / it.d.est);
+        var frac = parkedAt ? 1 : Math.min(.97, elapsed / (it.d.est * runSpeed / 0.7));
         if (segFor[pos]) segFor[pos].firstChild.style.width = (frac * 100).toFixed(1) + "%";
-        if ((parkedAt && elapsed - parkedAt >= HOLD && elapsed >= MIN) || elapsed >= it.d.est + 7000) { next(); }
+        var est = it.d.est * runSpeed / 0.7;
+        if ((parkedAt && elapsed - parkedAt >= HOLD && elapsed >= MIN) || elapsed >= est + 5000) { next(); }
         if (d) { var band = d.getElementById("demos"); if (band && Math.abs(band.getBoundingClientRect().height - (+active.dataset.h || 0)) > 2) fit(active); }
       } else if (it.t === "money" && curMs) {
         elapsed += dt;
@@ -463,7 +472,7 @@ body.paused .paused-flag{display:block}
     if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
   }
   function start(kind) {
-    run = buildRun(kind || "all"); paintSegBar();
+    run = buildRun(kind || "all"); runSpeed = spd(kind || "all"); paintSegBar();
     if (!document.fullscreenElement) full();
     setPaused(false);
     Object.keys(frames).forEach(function (k) { frames[k].remove(); }); frames = {}; active = null;
